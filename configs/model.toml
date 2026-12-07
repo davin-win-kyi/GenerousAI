@@ -1,0 +1,18 @@
+# One base LLM revision for every condition. Conditions A, C, C_own, D and the farm-practice
+# control need weight updates, so the base must be an open-weights model you can load locally.
+# API-only models cannot be used: they cannot be trained with the RL method in this study.
+
+[base]
+name = "Qwen/Qwen2.5-1.5B-Instruct"     # EXAMPLE ONLY: choose the study's model
+revision = "REPLACE_WITH_COMMIT_SHA"     # pin a commit hash; commands refuse to run until you do
+dtype = "bfloat16"
+device = "auto"                          # cuda > mps > cpu
+temperature = 1.0                        # sampling temperature over legal options (also used in training)
+use_chat_template = true
+# end_token = "<|im_end|>"               # override if the model's end-of-turn token is not its first eos id
+
+[lora]
+r = 16
+alpha = 32
+dropout = 0.0
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]

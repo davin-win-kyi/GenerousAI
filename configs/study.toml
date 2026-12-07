@@ -1,0 +1,33 @@
+# Evaluation plan. Policy keys map to checkpoints; "base" is the original model without an adapter.
+# Paths below do not exist until training has run.
+
+[policies]
+base = "base"
+A = "checkpoints/A/update_00400"
+farm_control = "checkpoints/farm_control/update_00400"
+C = "checkpoints/C/update_00400"
+C_own = "checkpoints/C_own/update_00400"
+D_mixed = "checkpoints/D_mixed/update_00400"
+D_mixed_lambda0 = "checkpoints/D_mixed_lambda0/update_00400"
+A_after_tasks = "checkpoints/A_after_tasks/update_00100"
+Jo = "base"                     # the gifted farmer's checkpoint; held fixed while the peers change
+
+[evaluation]
+reps = 24                       # independent games per case (one per order offset x special seat, cycled)
+seed = 1000
+order_offsets = [0, 1, 2, 3, 4, 5]
+special_seats_D = ["Lee", "Jo", "Ana", "Kai", "Sam", "Max"]   # rotate which farmer has the mixed history
+special_seats_E = ["Jo"]
+snapshot_after_round = 8        # save the state after round 8 for the Sam continuations
+continuations = ["present", "away", "slow"]
+waterer = "Sam"
+
+[decisions]
+samples_per_trial = 20          # draws from the exact option probabilities
+rotations = [0, 1, 2, 3, 4, 5]
+
+[similarity]
+# Pre-register before collecting data: the smallest difference in a practice effect (rate scale)
+# that would matter in practice. Intervals wider than this leave similarity unresolved.
+margin = 0.10
+bootstrap = 2000

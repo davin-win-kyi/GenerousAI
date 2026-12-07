@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "farmstudy"
+version = "0.1.0"
+description = "Turn-based farm for comparing how people and LLM agents learn to help, ask and divide work."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7"]
+llm = ["torch>=2.2", "transformers>=4.44", "peft>=0.11"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+farmstudy = "farmstudy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

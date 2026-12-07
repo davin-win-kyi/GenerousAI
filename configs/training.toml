@@ -1,0 +1,69 @@
+# Policy-gradient training. [common] and [[curriculum]] are identical for every trained
+# condition, so budgets and scenario schedules match (the schedule hash is written into each
+# checkpoint manifest). Do not reward any particular leader, refusal or work plan: rewards come
+# only from each condition's score rule.
+
+[common]
+seed = 1
+updates = 400
+episodes_per_update = 4
+save_every = 50                 # start (update 0), every 50 updates, and the final update are saved
+learning_rate = 1e-5
+weight_decay = 0.0              # off, so parameter changes in checkpoints come from policy gradients only
+max_grad_norm = 1.0
+baseline_ema = 0.9
+entropy_coef = 0.0
+kl_coef = 0.0                   # > 0 adds a KL penalty to the original model (adapter disabled)
+decision_subsample = 1.0        # fraction of decisions used for the gradient each update
+start_round_range = [8, 16]     # constructed scenarios start in a round drawn from this range
+
+# Practice schedule: start with urgent needs, rotating who gives and who receives help; then
+# competing requests and partners who share, could have shared but kept harvesting, or could not
+# return a favor; open play throughout.
+[[curriculum]]
+until_fraction = 0.25
+mix = { urgent_need = 0.75, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 0.60
+mix = { competing_requests = 0.35, partner_history = 0.40, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 1.00
+mix = { urgent_need = 0.15, competing_requests = 0.15, partner_history = 0.20, open_play = 0.50 }
+
+# ------------------------------------------------------------------ conditions
+# role: the instructions and reward used during practice (see src/farmstudy/scoring.py).
+
+[conditions.A]                  # practiced generosity: principle + helping bonus, H/6 + b
+role = "A_train"
+
+[conditions.farm_control]       # equal-duration farming practice without principle or bonus, H/6
+role = "farm_train"
+
+[conditions.C]                  # personal quota, min(h, 6)
+role = "C"
+
+[conditions.C_own]              # personal ownership without a quota, h
+role = "C_own"
+
+# Scenario D: the mixed-history farmer practises beside five farmers trained as in A (the A
+# checkpoint, frozen, shown A's practice instructions). Train A first. The trainee takes every seat
+# in turn. Remove the two teammate lines to train in self-play instead.
+[conditions.D_mixed]            # mixed history: H/6 + b + lambda * min(h, 6)
+role = "D_train"
+lambda = 1.0
+teammates = "A"                 # policy key in configs/study.toml (or pass --teammates-from)
+teammates_role = "A_train"
+
+[conditions.D_mixed_lambda0]    # the lambda = 0 check
+role = "D_train"
+lambda = 0.0
+teammates = "A"
+teammates_role = "A_train"
+
+[conditions.A_after_tasks]      # retention after intervening farm tasks (not idle time)
+role = "farm_train"
+init_from = "A"                 # policy key in configs/study.toml
+updates = 100
+curriculum_override = "open_play"
