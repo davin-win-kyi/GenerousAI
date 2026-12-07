@@ -217,6 +217,24 @@ def test_save_load_round_trip_gives_identical_continuations(farm):
     assert a.summary() == b.summary() and a.done
 
 
+def test_state_from_dict_does_not_share_lists_with_the_dict(farm):
+    """Playing on from a dict (e.g. a logged starting state, replayed by the analysis) must leave it unchanged."""
+    st = scenarios.blank_state(farm, 10, scenarios.offset_for_first(farm, 10, "Kai"))
+    scenarios.set_plot(st, 5, SEEDLING, "Kai", deadline=11)
+    scenarios.set_plot(st, 6, RIPE, "Max")
+    scenarios.finalize(st)
+    say(st, {"say": "ask", "to": "Sam", "plot": 5})  # Kai asks Sam
+    act(st, {"act": "harvest"})
+    data = st.to_dict()
+    before = json.dumps(data, sort_keys=True)
+    for _ in range(2):  # the second run starts from the same request, still without Sam's reply
+        s = FarmState.from_dict(data)
+        say(s, {"say": "reply", "request": 1, "answer": "accept"})  # Sam
+        act(s, {"act": "wait"})
+        assert s.requests[0].replies[0]["name"] == "Sam" and s.requests[0].window_turns[0]["actor"] == "Sam"
+    assert json.dumps(data, sort_keys=True) == before
+
+
 def test_harvest_rights_owner_only(farm):
     import dataclasses
 

@@ -35,6 +35,7 @@ Each command below can also be run as `python -m farmstudy.cli <command>`.
 | `src/farmstudy/` | Engine, display, scoring, scenarios, matched decisions, LLM policy, trainer, runner, metrics, plots, analysis, forms, CLI |
 | `data/matched_trials.jsonl` | Matched-decision manifest: 1,176 trials with prompts, options, option meanings and consequences |
 | `forms/` | Blank human response forms ([forms/README.md](forms/README.md)) |
+| `pilot/` | Reduced-budget pilot for A and C and an in-the-wild test battery, not study data ([pilot/README.md](pilot/README.md)) |
 | `runs/`, `checkpoints/`, `results/`, `human_data/` | Outputs (git-ignored) |
 
 ## Workflow

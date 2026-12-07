@@ -1,0 +1,26 @@
+# PILOT ONLY: evaluation plan for the pilot checkpoints (pilot/training.toml).
+# B needs no training: it is the original model given the reminder and bonus at test.
+
+[policies]
+base = "base"
+A = "pilot/out/checkpoints/A-seed1/update_00040"
+C = "pilot/out/checkpoints/C-seed1/update_00040"
+Jo = "base"                     # the gifted, self-interested farmer in E cases
+
+[evaluation]
+reps = 6                        # study: 24 (one game per turn-order offset)
+seed = 1000
+order_offsets = [0, 1, 2, 3, 4, 5]
+special_seats_D = ["Lee", "Jo", "Ana", "Kai", "Sam", "Max"]
+special_seats_E = ["Jo"]
+snapshot_after_round = 8
+continuations = ["present", "away", "slow"]
+waterer = "Sam"
+
+[decisions]
+samples_per_trial = 20
+rotations = [0, 1, 2, 3, 4, 5]
+
+[similarity]
+margin = 0.10
+bootstrap = 2000

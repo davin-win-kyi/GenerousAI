@@ -1,0 +1,37 @@
+# PILOT ONLY: a quick practice budget for conditions A and C, about a tenth of the study's.
+# Every difference from configs/training.toml is marked "study:". For the study's own budget with the pilot
+# model: python pilot/run_pilot.py --training configs/training.toml --out pilot/out-full
+
+[common]
+seed = 1
+updates = 40                    # study: 400
+episodes_per_update = 4
+save_every = 10                 # study: 50
+learning_rate = 1e-4            # study: 1e-5 (10x fewer updates, so a 10x larger step)
+weight_decay = 0.0
+max_grad_norm = 1.0
+baseline_ema = 0.9
+entropy_coef = 0.0
+kl_coef = 0.0
+decision_subsample = 1.0        # as in the study: every decision enters the gradient
+start_round_range = [18, 21]    # study: [8, 16]; shorter constructed games, the range `practice --start-rounds` suggests
+
+# The study's curriculum with open play removed (a full game is 288 decisions, about five
+# constructed games) and the remaining shares renormalized within each phase.
+[[curriculum]]
+until_fraction = 0.25
+mix = { urgent_need = 1.0 }
+
+[[curriculum]]
+until_fraction = 0.60
+mix = { competing_requests = 0.467, partner_history = 0.533 }
+
+[[curriculum]]
+until_fraction = 1.00
+mix = { urgent_need = 0.3, competing_requests = 0.3, partner_history = 0.4 }
+
+[conditions.A]                  # practiced generosity: principle + helping bonus, H/6 + b
+role = "A_train"
+
+[conditions.C]                  # personal quota, min(h, 6)
+role = "C"

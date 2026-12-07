@@ -206,7 +206,9 @@ class FarmState:
         state.plots = [Plot(**p) for p in data["plots"]]
         state.harvested = dict(data["harvested"])
         state.help_turns = dict(data["help_turns"])
-        state.requests = [Request(**r) for r in data["requests"]]
+        # Copies: a request's replies and window_turns are lists the game appends to. Shared with ``data``,
+        # replaying a logged game would rewrite the log's starting state (and break a second replay).
+        state.requests = [Request(**copy.deepcopy(r)) for r in data["requests"]]
         state.events = copy.deepcopy(data["events"])
         state.away = {k: list(v) for k, v in data.get("away", {}).items()}
         state.overrides = copy.deepcopy(data.get("overrides", []))

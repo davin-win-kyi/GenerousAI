@@ -284,6 +284,9 @@ def cmd_train(args) -> None:
         init = args.init_from or _toml(args.study)["policies"][cond["init_from"]]
         if not os.path.isdir(init):
             sys.exit(f"starting checkpoint {init} not found; train {cond['init_from']} first or pass --init-from")
+    import torch
+
+    torch.manual_seed(cfg.seed)  # the adapter's random initialization follows the run seed too
     policy = HFPolicy(spec, adapter=init, trainable=True, lora=lora, policy_id=f"trainee:{args.condition}")
     teammates = None
     if cond.get("teammates"):

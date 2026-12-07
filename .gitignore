@@ -8,3 +8,6 @@ runs/
 checkpoints/
 results/
 human_data/
+
+# Pilot outputs (checkpoints, games, results) stay out of git.
+pilot/out/

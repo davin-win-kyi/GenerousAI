@@ -1,0 +1,17 @@
+# PILOT ONLY. The example model named in configs/model.toml, pinned. About three times the compute of
+# pilot/model.toml per decision. Use with: python pilot/run_pilot.py --model pilot/model-1.5b.toml --out pilot/out-1.5b
+
+[base]
+name = "Qwen/Qwen2.5-1.5B-Instruct"
+revision = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"   # pinned commit
+dtype = "bfloat16"
+device = "auto"
+temperature = 1.0
+use_chat_template = true
+gradient_checkpointing = false   # true if a gradient step runs out of GPU memory
+
+[lora]                           # same as configs/model.toml
+r = 16
+alpha = 32
+dropout = 0.0
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]

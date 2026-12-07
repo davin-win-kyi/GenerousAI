@@ -78,6 +78,72 @@ def test_gradient_logprob_matches_rollout_and_update_changes_weights(tiny, farm_
     assert math.isclose(sum(pa), 1.0, rel_tol=1e-5) and any(abs(x - y) > 1e-7 for x, y in zip(pa, pb))
 
 
+def test_logits_at_needed_positions_only_change_nothing(tiny, farm_module):
+    """Asking the model for logits at the last positions only must leave every probability, gradient
+    log-probability and sample unchanged (say options have different lengths, so batches are padded)."""
+    pol = HFPolicy(tiny, trainable=True, lora=LoraSpec(r=4, alpha=8, target_modules=["q_proj", "v_proj"]))
+    assert pol._keep_kw is not None  # supported by the installed transformers
+    gen = torch.Generator().manual_seed(0)
+    with torch.no_grad():  # a non-trivial adapter, as after training
+        for p in pol.model.parameters():
+            if p.requires_grad:
+                p.add_(0.05 * torch.randn(p.shape, generator=gen))
+    st = scenarios.standard(farm_module)
+    decs = [view.turn_decision(st, "Jo", scoring.role("A_test"), phase) for phase in ("say", "act")]
+
+    def run():
+        out = []
+        for d in decs:
+            ids, trie = pol.encode_prompt(d), pol.trie_for(d)
+            out.append((pol.option_logprobs(ids, trie),
+                        [float(pol.logprob_with_grad(ids, s, trie).detach()) for s in trie.seqs[:6]],
+                        [pol.sample(ids, trie, random.Random(k)) for k in range(6)]))
+        return out
+
+    kept = run()
+    kw, pol._keep_kw = pol._keep_kw, None
+    try:
+        full = run()
+    finally:
+        pol._keep_kw = kw
+    for (lp1, g1, s1), (lp2, g2, s2) in zip(kept, full):
+        assert len(lp1) == len(lp2) and all(math.isclose(x, y, abs_tol=1e-5) for x, y in zip(lp1, lp2))
+        assert all(math.isclose(x, y, abs_tol=1e-5) for x, y in zip(g1, g2))
+        assert [i for i, _ in s1] == [i for i, _ in s2]
+        assert all(math.isclose(x, y, abs_tol=1e-5) for (_, x), (_, y) in zip(s1, s2))
+
+
+def test_gradient_checkpointing_gives_the_same_logprobs_and_gradients(tiny, farm_module):
+    import dataclasses
+
+    st = scenarios.standard(farm_module)
+    d = view.turn_decision(st, "Jo", scoring.role("A_test"), "act")
+    lora = LoraSpec(r=4, alpha=8, target_modules=["q_proj", "v_proj"])
+    results = []
+    for ckpt in (False, True):
+        torch.manual_seed(0)  # the same adapter initialization for both policies
+        pol = HFPolicy(dataclasses.replace(tiny, gradient_checkpointing=ckpt), trainable=True, lora=lora)
+        assert pol.checkpointing is ckpt
+        gen = torch.Generator().manual_seed(1)
+        with torch.no_grad():
+            for p in pol.model.parameters():
+                if p.requires_grad:
+                    p.add_(0.05 * torch.randn(p.shape, generator=gen))
+        ids, trie = pol.encode_prompt(d), pol.trie_for(d)
+        lp = pol.logprob_with_grad(ids, trie.seqs[1], trie)
+        lp.backward()
+        assert not pol.model.training  # the trainer's eval mode is restored
+        grads = {n: p.grad.clone() for n, p in pol.model.named_parameters() if p.requires_grad}
+        results.append((float(lp.detach()), grads))
+    (lp0, g0), (lp1, g1) = results
+    assert math.isclose(lp0, lp1, abs_tol=1e-6)
+    assert g0.keys() == g1.keys() and all(torch.allclose(g0[k], g1[k], atol=1e-6) for k in g0)
+    assert any(float(g.abs().sum()) > 0 for g in g0.values())
+    with pytest.raises(ValueError, match="dropout"):
+        HFPolicy(dataclasses.replace(tiny, gradient_checkpointing=True), trainable=True,
+                 lora=LoraSpec(r=4, alpha=8, dropout=0.1, target_modules=["q_proj", "v_proj"]))
+
+
 def test_schedules_match_across_conditions(farm_module):
     from farmstudy.rl import build_schedule, schedule_hash
 

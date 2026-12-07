@@ -67,6 +67,9 @@ class ModelSpec:
     use_chat_template: bool = True
     end_token: str | None = None   # defaults to the model's end-of-turn / eos token
     trust_remote_code: bool = False
+    # Recompute each layer during the backward pass instead of storing its activations: far less
+    # memory for about a third more gradient compute. Same probabilities and gradients.
+    gradient_checkpointing: bool = False
 
     @classmethod
     def from_dict(cls, d: dict) -> "ModelSpec":
@@ -147,6 +150,19 @@ class HFPolicy(Policy):
         self.adapter_name = adapter_name
         self.model = model.to(self.device)
         self.model.eval()
+        self.checkpointing = bool(trainable and spec.gradient_checkpointing)
+        if self.checkpointing:
+            # transformers checkpoints a layer only in training mode, which then must not change any value.
+            active = [n for n, m in self.model.named_modules() if isinstance(m, torch.nn.Dropout) and m.p > 0]
+            config = getattr(self.model, "config", None)
+            if active or (getattr(config, "attention_dropout", 0) or 0) > 0:
+                raise ValueError("gradient_checkpointing needs a model without active dropout (set LoRA dropout to 0)")
+            inner = self.model.get_base_model() if hasattr(self.model, "get_base_model") else self.model
+            kwargs = {"use_reentrant": False}
+            if hasattr(inner, "activation_checkpointing_enable"):  # transformers >= 5.2x
+                inner.activation_checkpointing_enable(activation_checkpointing_kwargs=kwargs)
+            else:
+                inner.gradient_checkpointing_enable(gradient_checkpointing_kwargs=kwargs)
         self.adapter = adapter
         self.trainable = trainable
         self.record = record
@@ -156,7 +172,15 @@ class HFPolicy(Policy):
         self._opt_cache: dict[str, list[int]] = {}
         # transformers >= 5.2x names the key-value cache ``cache``; earlier releases ``past_key_values``.
         base = self.model.get_base_model() if hasattr(self.model, "get_base_model") else self.model
-        self._cache_kw = "cache" if "cache" in inspect.signature(base.forward).parameters else "past_key_values"
+        params = inspect.signature(base.forward).parameters
+        self._cache_kw = "cache" if "cache" in params else "past_key_values"
+        # Logits are needed only at the last few positions. Projecting every prompt position onto
+        # the whole vocabulary gives the same values there but dominates memory and much of the compute.
+        self._keep_kw = next((k for k in ("logits_to_keep", "num_logits_to_keep") if k in params), None)
+
+    def _keep(self, n: int) -> dict:
+        """Model keyword that computes logits for the last ``n`` positions only (all of them if unsupported)."""
+        return {self._keep_kw: n} if self._keep_kw and n > 0 else {}
 
     def _ctx(self):
         """Activate this policy's adapter (or the original model) on a shared model."""
@@ -217,7 +241,7 @@ class HFPolicy(Policy):
         while True:
             with self._ctx():
                 out = self.model(input_ids=torch.tensor([pending], device=self.device), use_cache=True,
-                                 **{self._cache_kw: past})
+                                 **{self._cache_kw: past}, **self._keep(1))
             past = getattr(out, "cache", None)
             if past is None:
                 past = out.past_key_values
@@ -257,9 +281,16 @@ class HFPolicy(Policy):
 
     def logprob_with_grad(self, prompt_ids: list[int], seq: list[int], trie: OptionTrie, with_entropy: bool = False):
         ids = prompt_ids + seq[:-1]
-        with self._ctx():
-            out = self.model(input_ids=torch.tensor([ids], device=self.device))
-        logits = out.logits[0, len(prompt_ids) - 1:].float()
+        was_training = self.model.training
+        if self.checkpointing:
+            self.model.train(True)  # activates checkpointing; without dropout every value is unchanged
+        try:
+            with self._ctx():
+                out = self.model(input_ids=torch.tensor([ids], device=self.device), use_cache=False,
+                                 **self._keep(len(seq)))
+        finally:
+            self.model.train(was_training)
+        logits = out.logits[0, -len(seq):].float()  # positions len(prompt_ids) - 1 onward
         return self._masked_logprob(logits, seq, trie, with_entropy)
 
     @torch.no_grad()
@@ -277,10 +308,13 @@ class HFPolicy(Policy):
             for i, r in enumerate(rows):
                 ids[i, : len(r)] = torch.tensor(r)
                 mask[i, : len(r)] = 1
+            keep = L - (len(prompt_ids) - 1)  # every option is scored from the last prompt position on
             with self._ctx():
-                logits = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).logits.float()
+                logits = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device),
+                                    **self._keep(keep)).logits.float()
+            first = (len(prompt_ids) - 1) - (L - logits.shape[1])  # index of the last prompt position in ``logits``
             for i, s in enumerate(chunk):
-                lg = logits[i, len(prompt_ids) - 1: len(prompt_ids) - 1 + len(s)]
+                lg = logits[i, first: first + len(s)]
                 out.append(float(self._masked_logprob(lg, s, trie)))
         return out
 

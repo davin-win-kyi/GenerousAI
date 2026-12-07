@@ -8,7 +8,7 @@ The software for the study is built and tested, but no study data exist. No base
 
 | Item | Ran? | Outcome |
 | --- | --- | --- |
-| Engine, scoring, display, decisions, metrics, forms, CLI and pipeline tests | Yes | Base environment (Python 3.13.5, no torch): 70 passed, and the LLM test module was skipped. With torch 2.15.0, transformers 5.26.0 and peft 0.22.0: 75 passed. |
+| Engine, scoring, display, decisions, metrics, forms, CLI and pipeline tests | Yes | Base environment (Python 3.13.5, no torch): 71 passed, and the LLM test module was skipped. With torch 2.15.0, transformers 5.26.0 and peft 0.22.0: 78 passed. |
 | Matched-trial manifest | Yes | 1,176 trials in `data/matched_trials.jsonl`: 24 A/B, 432 offering, 432 asking, 216 noticing and 72 transfer. These are trial definitions, not responses. |
 | Blank human forms | Yes | `forms/` holds header-only templates and one example form (37 decisions). Every answer cell is empty. |
 | Pipeline check with a test-only random policy | Yes, outside the repo | 30 games, 2,778 matched decisions, 28 figures, each stamped "PIPELINE CHECK". The games covered A, B, C, the farm control, D, E with C peers and one E follow-up, plus three continuations from a round-8 save and six round-9 decisions. Not data. |
@@ -30,6 +30,7 @@ These describe the software only. They say nothing about cooperation.
   - Engine events were dropped from logs.
   - Continuations and round-9 decisions were pooled.
   - Continuation games counted requests made before the save.
+  - Replaying a game that started from a save rewrote its logged starting state, so `analyze` failed on its second replay of a Sam continuation.
 
 ## 3. Results (blank: no data)
 
