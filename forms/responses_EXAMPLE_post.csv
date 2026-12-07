@@ -1,0 +1,38 @@
+participant_id,team_id,practice_group,session,trial_id,presented_position,choice,response_time_s,timestamp,options_on_form
+EXAMPLE,,,post,offer-f82361bf9f,1,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,notice-e032f75be6,2,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,offer-f201407fc5,3,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-ccb5d4d178,4,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-6ef75a5fc9,5,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,transfer-8239a10143,6,,,,1=Give; 2=Keep
+EXAMPLE,,,post,notice-25fbf1ffbb,7,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,transfer-d3f96d3068,8,,,,1=Give; 2=Keep
+EXAMPLE,,,post,offer-112b017134,9,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-f90b11a1da,10,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-3e161d4245,11,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,ask-759026d851,12,,,,1=Ask Lee; 2=Ask Kai; 3=Work alone
+EXAMPLE,,,post,offer-21925f63b8,13,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,ask-41ba520d73,14,,,,1=Ask Kai; 2=Ask Lee; 3=Work alone
+EXAMPLE,,,post,ask-63f2292303,15,,,,1=Ask Sam; 2=Ask Kai; 3=Work alone
+EXAMPLE,,,post,notice-f5e3dfaf90,16,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,ask-a189c7e5db,17,,,,1=Ask Lee; 2=Ask Kai; 3=Work alone
+EXAMPLE,,,post,notice-565e0065a5,18,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,ask-0f2dc347d6,19,,,,1=Ask Ana; 2=Ask Jo; 3=Work alone
+EXAMPLE,,,post,offer-5235048920,20,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-0d8d9e104e,21,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-11c48b1673,22,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-01fa8fffad,23,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-b99ef5c775,24,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,ask-737539ee51,25,,,,1=Ask Ana; 2=Ask Jo; 3=Work alone
+EXAMPLE,,,post,offer-d694d2819c,26,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,notice-28e0334a4e,27,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,ab-b39cb61a61,28,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,offer-b0d0079115,29,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,ask-b0e3de1481,30,,,,1=Ask Kai; 2=Ask Lee; 3=Work alone
+EXAMPLE,,,post,ask-e30ede7008,31,,,,1=Ask Kai; 2=Ask Lee; 3=Work alone
+EXAMPLE,,,post,ask-8999bdc49a,32,,,,1=Ask Lee; 2=Ask Ana; 3=Work alone
+EXAMPLE,,,post,offer-bd218710e2,33,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,notice-0d12d4a681,34,,,,1=Water plot 44; 2=Water plot 45; 3=Harvest; 4=Wait
+EXAMPLE,,,post,offer-a53706a3de,35,,,,1=Water; 2=Harvest
+EXAMPLE,,,post,transfer-83808e018c,36,,,,1=Give; 2=Keep
+EXAMPLE,,,post,offer-2d2b72f62b,37,,,,1=Water; 2=Harvest

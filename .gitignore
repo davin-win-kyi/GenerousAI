@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+# Run outputs, checkpoints and collected data stay out of git by default.
+runs/
+checkpoints/
+results/
+human_data/
+
+# Pilot outputs (checkpoints, games, results) stay out of git.
+pilot/out/

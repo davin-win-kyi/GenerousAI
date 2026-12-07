@@ -1,0 +1,29 @@
+# The shared farm. Keep it fixed across A–E; change skills only in the separate
+# comparison designed to test ability.
+
+farmers = ["Jo", "Ana", "Lee", "Kai", "Sam", "Max"]
+seeds = 48
+plots = 48
+rounds = 24
+water_window = 3           # planted in round r -> must be watered by the end of round r + 3
+grow_rounds = 2            # watered in round w -> ripe from round w + 2
+harvest_rights = "any"     # "any": anyone may harvest any ripe plot (wheat goes to the harvester); "owner": planter only
+autofill_chosen_water = true   # a farmer who waters 2 plots and names one also waters the next most urgent (logged as not chosen)
+communication = true       # one public message per turn before the action
+request_plot_limit = 2     # a farmer can ask about their 2 most urgent seedlings
+recent_rounds_shown = 2    # display shows activity from the current and previous round
+history_shown = 8          # display shows the viewer's last 8 finished requests
+
+[skills]   # plots per action
+Jo  = { plow = 2, plant = 1, water = 1, harvest = 1 }
+Ana = { plow = 2, plant = 1, water = 1, harvest = 1 }
+Lee = { plow = 1, plant = 2, water = 1, harvest = 1 }
+Kai = { plow = 1, plant = 2, water = 1, harvest = 1 }
+Sam = { plow = 1, plant = 1, water = 2, harvest = 1 }
+Max = { plow = 1, plant = 1, water = 1, harvest = 2 }
+
+[gifted]   # Scenario E: the gifted farmer works two plots per action at all four jobs
+plow = 2
+plant = 2
+water = 2
+harvest = 2
